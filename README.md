@@ -46,6 +46,11 @@ attuned star re-attunes it. A plain nether star cannot be attuned — it must be
 | Ability | Material | What it does |
 |---|---|---|
 | Arrow Torrent | Iron | A stream of arrows along your crosshair, blocked by terrain (2–4 arrows/s for 3–5 s) |
+| Facet Guard | Diamond | For 5–6 s every hit you take is capped at 8 / 6 / 4 / 3 damage and knockback is dropped. Void and `/kill` are never capped |
+| Gilded Step | Gold | Dash 6 / 9 / 12 / 15 blocks along your crosshair. Stops at walls and refuses a landing with no floor (14–20 s) |
+| Resonance | Amethyst | Sonar ping: players within 10 / 15 / 20 / 25 blocks glow through walls for 5–8 s (28–40 s) |
+| Verdant Pact | Emerald | Heals you and players within 8 / 12 / 16 / 20 blocks for 2–5 ♥ plus Regeneration I; refused when nobody is hurt (45–60 s) |
+| Rune Anchor | Lapis | Stamp a rune, then cast again (6–12 s later, within 45–240 s) to snap back to it. Dropped on death |
 | Refract | Quartz | Incoming projectiles are deflected back at the shooter along a solved arc; tier 4 homes |
 | Thunderstrike | Copper | Lightning on the block you look at, no fire, 15 armour-ignoring damage in a 3 block radius |
 | Cobweb Shot | Resin | Throws a single cobweb that lands as a real block; no damage |
@@ -62,6 +67,26 @@ no matching trim armour, `You need <Material> trim armour to power this star.`
   restart clears them.
 - Without armour of that material the star shows a permanent cooldown until you wear some.
 - Dying or logging out cancels an active ability; the cooldown keeps running.
+- Diamond's Facet Guard caps the **base** damage of every hit while it is up, so armour and
+  protection push the real hit even lower. It stops burst, not a swarm: ten zombies at 2 damage
+  each still kill you. Tune the cap with `abilities.diamond.tiers.<tier>.max-damage`.
+- Gold's Gilded Step is a block raycast, not a raw teleport: it stops just short of the first
+  wall, needs a floor within `abilities.gold.landing-search` blocks of the aim point, and shortens
+  itself in three steps before refusing. Landing clears fall distance.
+- Amethyst's Resonance is applied to players only by default (`abilities.amethyst.only-players`);
+  set it to `false` to outline every mob too. Glowing shows position through walls but reveals
+  nothing else, and the ping is refused - and free - when nobody is in range.
+- Emerald's Verdant Pact sets health directly (`Player#setHealth`), so it cannot be cancelled like
+  an instant-health effect. It heals the whole sphere, tops it up with Regeneration I, and is
+  refused - with no cooldown - when every player in range is already at full health.
+- Lapis is the negation material. `trims.yml` gives its tier 4 a `negate-trims: 6.0` field:
+  inside another player's field every tier that does not itself negate is skipped, so those
+  powers are removed at once, and non-lapis stars cannot be cast. You get one notice when a
+  field starts covering you. Lapis stars keep working inside a field, so a full lapis set is
+  the counter to itself. A player is never affected by their own field.
+- Lapis' Rune Anchor is a two-stage cast: the first press stamps the rune and spends the
+  cooldown, the second (after 6–12 s, within 45–240 s) returns you. The rune is dropped when you
+  die, when you return from another world, or when its spot no longer has two free blocks.
 - Netherite's Dread Aura is a toggle: right-click to turn it on, right-click again to turn it
   off, one second cooldown either way. The five second blindness/nausea is re-applied while
   someone is in range and simply runs out when they leave it.

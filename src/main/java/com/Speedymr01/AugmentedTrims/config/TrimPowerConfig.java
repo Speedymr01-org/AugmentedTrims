@@ -5,14 +5,17 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
+import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.potion.PotionEffectType;
@@ -29,6 +32,10 @@ public final class TrimPowerConfig {
 
     public static final String FILE_NAME = "trims.yml";
     public static final int MAX_PIECES = 4;
+    /** Radius used by {@code negate-trims: true}. */
+    public static final double DEFAULT_NEGATION_RADIUS = 6.0;
+    /** Sanity cap so a typo cannot blanket the whole map. */
+    public static final double MAX_NEGATION_RADIUS = 32.0;
 
     private final JavaPlugin plugin;
     private final Map<NamespacedKey, MaterialPowers> materials = new LinkedHashMap<>();
@@ -72,7 +79,7 @@ public final class TrimPowerConfig {
             return;
         }
 
-        for (String rawKey : root.getKeys(false)) {
+        for (String rawKey : materialKeys(root)) {
             NamespacedKey materialKey = resolveMaterialKey(rawKey);
             ConfigurationSection materialSection = root.getConfigurationSection(rawKey);
             if (materialKey == null || materialSection == null) {
@@ -95,6 +102,26 @@ public final class TrimPowerConfig {
                 .mapToInt(t -> t.effects().size())
                 .sum();
         plugin.getLogger().info("Loaded " + materials.size() + " trim material(s), " + effects + " tiered effect(s).");
+    }
+
+    /**
+     * The union of the operator's material keys and the bundled ones.
+     *
+     * <p>{@code YamlConfiguration} resolves a missing path through its defaults but does not list
+     * default keys when enumerating, so a material added to the bundled {@code trims.yml} would
+     * otherwise only work on installs that edited their file. Enumerating both means a new
+     * bundled material (lapis' negation field, for example) reaches existing servers too.
+     */
+    private Set<String> materialKeys(ConfigurationSection root) {
+        Set<String> keys = new LinkedHashSet<>(root.getKeys(false));
+        Configuration defaults = yaml.getDefaults();
+        if (defaults != null) {
+            ConfigurationSection bundled = defaults.getConfigurationSection("materials");
+            if (bundled != null) {
+                keys.addAll(bundled.getKeys(false));
+            }
+        }
+        return keys;
     }
 
     private NavigableMap<Integer, TrimTier> parseTiers(NamespacedKey materialKey, ConfigurationSection materialSection) {
@@ -128,15 +155,31 @@ public final class TrimPowerConfig {
                 }
             }
 
-            if (effects.isEmpty()) {
-                plugin.getLogger().warning("Tier " + pieces + " of " + materialKey.getKey() + " has no valid effects - skipped.");
+            double negateRadius = parseNegation(tierSection, rawTier);
+
+            if (effects.isEmpty() && negateRadius <= 0.0) {
+                plugin.getLogger().warning("Tier " + pieces + " of " + materialKey.getKey()
+                        + " has no valid effects and no negation - skipped.");
                 continue;
             }
 
-            tiers.put(pieces, new TrimTier(pieces, effects));
+            tiers.put(pieces, new TrimTier(pieces, effects, negateRadius));
         }
 
         return tiers;
+    }
+
+    /**
+     * Reads {@code negate-trims} for a tier. A number is the field radius in blocks; {@code true}
+     * means the default six blocks; anything else (or a missing key) means no field.
+     */
+    private double parseNegation(ConfigurationSection tierSection, String rawTier) {
+        Object raw = tierSection.get(rawTier + ".negate-trims");
+        if (raw == null) {
+            return 0.0;
+        }
+        double radius = asDouble(raw, 0.0);
+        return Math.min(MAX_NEGATION_RADIUS, Math.max(0.0, radius));
     }
 
     private EffectDefinition parseEffect(NamespacedKey materialKey, int pieces, Map<?, ?> raw) {
@@ -179,12 +222,43 @@ public final class TrimPowerConfig {
         return fallback;
     }
 
+    /** Numbers are used as they are; {@code true} means the default negation radius. */
+    private static double asDouble(Object value, double fallback) {
+        if (value instanceof Number number) {
+            return number.doubleValue();
+        }
+        if (value instanceof Boolean flag) {
+            return flag ? DEFAULT_NEGATION_RADIUS : fallback;
+        }
+        if (value != null) {
+            try {
+                return Double.parseDouble(value.toString().trim());
+            } catch (NumberFormatException ignored) {
+                // fall through
+            }
+        }
+        return fallback;
+    }
+
     private static NamespacedKey resolveMaterialKey(String raw) {
         String trimmed = raw.trim().toLowerCase();
         if (trimmed.isEmpty()) {
             return null;
         }
         return trimmed.contains(":") ? NamespacedKey.fromString(trimmed) : NamespacedKey.minecraft(trimmed);
+    }
+
+    /** Radius of the negation field this material opens at this piece count, or 0 for none. */
+    public double negationRadius(NamespacedKey material, int pieces) {
+        return powers(material)
+                .flatMap(p -> p.tierFor(pieces))
+                .map(TrimTier::negateRadius)
+                .orElse(0.0);
+    }
+
+    /** @return whether the material's current tier opens a negation field */
+    public boolean providesNegation(NamespacedKey material, int pieces) {
+        return negationRadius(material, pieces) > 0.0;
     }
 
     public Optional<MaterialPowers> powers(NamespacedKey material) {

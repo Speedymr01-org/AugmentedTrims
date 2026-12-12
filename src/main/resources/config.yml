@@ -73,6 +73,141 @@ abilities:
         duration-seconds: 5
         cooldown: 40
 
+  # Diamond - Facet Guard: for a few seconds every hit you take is capped, so a single burst
+  # (a Thunderstrike, a creeper, an axe crit) cannot take you from full health to dead.
+  # Knockback is ignored while it is up. The cap is applied to the hit's base damage, so armour
+  # and protection only push the real hit further below it. Void damage and /kill are never
+  # capped, and many small hits still add up - this stops burst, not a swarm.
+  diamond:
+    # Crystal sparks on cast and a shield clink whenever the guard caps a hit.
+    visual: true
+    tiers:
+      "1":
+        # Highest damage one hit may deal while the guard is up. 2 = one heart.
+        max-damage: 8.0
+        duration-seconds: 5.0
+        cooldown: 75
+      "2":
+        max-damage: 6.0
+        duration-seconds: 5.0
+        cooldown: 70
+      "3":
+        max-damage: 4.0
+        duration-seconds: 6.0
+        cooldown: 65
+      "4":
+        max-damage: 3.0
+        duration-seconds: 6.0
+        cooldown: 60
+
+  # Gold - Gilded Step: a dash along your crosshair. The path is a block raycast, so the step
+  # stops short of the first wall instead of passing through it, and the destination has to have
+  # a floor to stand on - otherwise the step is shortened (75 %, 50 %, 25 %) and then refused.
+  # Fall distance is cleared on arrival, so stepping off a ledge does not hurt.
+  gold:
+    # Cloud trail and whoosh on cast.
+    visual: true
+    # How far below the aim point to look for a floor to stand on, in blocks.
+    landing-search: 4
+    tiers:
+      "1":
+        distance: 6.0
+        cooldown: 20
+      "2":
+        distance: 9.0
+        cooldown: 18
+      "3":
+        distance: 12.0
+        cooldown: 16
+      "4":
+        distance: 15.0
+        cooldown: 14
+
+  # Amethyst - Resonance: a sonar ping. Every living entity inside the radius is outlined by the
+  # glowing effect, which is visible through walls. It reveals position only - not gear, health
+  # or what is behind the entity. The ring is drawn even when nothing is found, but the cast is
+  # refused (no cooldown) when there is nobody to reveal.
+  amethyst:
+    # Show the expanding ring of sparks.
+    visual: true
+    # true = only players glow; false = every living entity (mobs included).
+    only-players: true
+    # Whether the caster glows too. Off by default; the ring already shows where they are.
+    include-self: false
+    tiers:
+      "1":
+        radius: 10.0
+        duration-seconds: 5
+        cooldown: 40
+      "2":
+        radius: 15.0
+        duration-seconds: 6
+        cooldown: 36
+      "3":
+        radius: 20.0
+        duration-seconds: 7
+        cooldown: 32
+      "4":
+        radius: 25.0
+        duration-seconds: 8
+        cooldown: 28
+
+  # Emerald - Verdant Pact: heals you and every player inside the radius, then adds a short
+  # Regeneration. Health is set directly, so other plugins cannot cancel the heal the way they
+  # can cancel an instant-health effect. The cast is refused (no cooldown) when everyone in
+  # range is already at full health.
+  emerald:
+    # Happy villager sparks on everyone healed, plus a villager "hm!" at the caster.
+    visual: true
+    # Whether the caster is healed by their own pact.
+    include-self: true
+    tiers:
+      "1":
+        radius: 8.0
+        # Health points: 2 = one heart.
+        heal: 4.0
+        regeneration-seconds: 4
+        cooldown: 60
+      "2":
+        radius: 12.0
+        heal: 6.0
+        regeneration-seconds: 5
+        cooldown: 55
+      "3":
+        radius: 16.0
+        heal: 8.0
+        regeneration-seconds: 6
+        cooldown: 50
+      "4":
+        radius: 20.0
+        heal: 10.0
+        regeneration-seconds: 8
+        cooldown: 45
+
+  # Lapis - Rune Anchor: the first cast stamps a rune where you stand; the next cast, once the
+  # cooldown is up and the rune has not expired, snaps you back to it and consumes it. The rune
+  # is dropped when you die. A return from another world, or into a spot that no longer has two
+  # free blocks, is refused and also drops the rune so a new one can be placed.
+  #
+  # Lapis is also the negation material: trims.yml can give a lapis tier a negate-trims field.
+  # Inside another player's field you lose every trim power and cannot cast non-lapis stars.
+  lapis:
+    # Rune ring on placement, portal burst on return.
+    visual: true
+    tiers:
+      "1":
+        lifetime-seconds: 45
+        cooldown: 12
+      "2":
+        lifetime-seconds: 90
+        cooldown: 10
+      "3":
+        lifetime-seconds: 150
+        cooldown: 8
+      "4":
+        lifetime-seconds: 240
+        cooldown: 6
+
   # Quartz - Refract: incoming projectiles bounce back along a solved ballistic arc.
   # Tiers 1-3 solve the arc once; tier 4 re-solves every tick (homing).
   quartz:
@@ -196,6 +331,9 @@ messages:
   line: "&8- &f%material% &8x&f%pieces% &7-> &ftier %tier%"
   line-unknown: "&8- &f%material% &8x&f%pieces% &7-> &7no powers configured"
   no-trims: "&7No powered trim materials equipped."
+  suppressed: "&5Trim powers suppressed - you are standing in a lapis negation field."
+  negation:
+    entered: "&5A lapis negation field suppresses your trim powers."
   reloaded: "&aReloaded config.yml and trims.yml."
   no-permission: "&cYou don't have permission to do that."
   player-not-found: "&cPlayer not found: &f%player%"
@@ -209,6 +347,15 @@ messages:
     no-armour: "&cYou need %material% trim armour to power this star."
     not-attuned: "&cThis star is not attuned."
     no-target: "&cNo block in range."
+    no-landing: "&cNo safe place to land there."
+    nothing-to-reveal: "&cNothing in range to reveal."
+    nobody-to-heal: "&cNobody in range needs healing."
+    suppressed: "&5Your trim powers are suppressed by a lapis field."
+    rune-placed: "&9Rune anchored - cast again to return."
+    rune-returned: "&9Returned to your rune."
+    rune-other-world: "&cYour rune is in another world."
+    rune-blocked: "&cYour rune is blocked - it has been dropped."
     aura-on: "&5Dread aura enabled."
     aura-off: "&7Dread aura disabled."
     aura-ended: "&7Dread aura ended - no netherite trim equipped."
+    facet-guard: "&bFacet Guard up - every hit you take is capped."

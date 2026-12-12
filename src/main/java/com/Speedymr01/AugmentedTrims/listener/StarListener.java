@@ -6,6 +6,7 @@ import java.util.Optional;
 import com.Speedymr01.AugmentedTrims.AugmentedTrims;
 import com.Speedymr01.AugmentedTrims.ability.Ability;
 import com.Speedymr01.AugmentedTrims.ability.AbilityManager;
+import com.Speedymr01.AugmentedTrims.ability.impl.DiamondFacetGuard;
 import com.Speedymr01.AugmentedTrims.ability.impl.QuartzRefract;
 import com.Speedymr01.AugmentedTrims.craft.StarRecipes;
 import com.Speedymr01.AugmentedTrims.star.AbilityStarFactory;
@@ -26,6 +27,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
@@ -45,15 +47,18 @@ public final class StarListener implements Listener {
     private final StarCooldownService cooldowns;
     private final StarRecipes recipes;
     private final QuartzRefract quartz;
+    private final DiamondFacetGuard diamond;
 
     public StarListener(AugmentedTrims plugin, AbilityStarFactory starFactory, AbilityManager abilityManager,
-                        StarCooldownService cooldowns, StarRecipes recipes, QuartzRefract quartz) {
+                        StarCooldownService cooldowns, StarRecipes recipes, QuartzRefract quartz,
+                        DiamondFacetGuard diamond) {
         this.plugin = plugin;
         this.starFactory = starFactory;
         this.abilityManager = abilityManager;
         this.cooldowns = cooldowns;
         this.recipes = recipes;
         this.quartz = quartz;
+        this.diamond = diamond;
     }
 
     // ---------------------------------------------------------------- casting
@@ -102,15 +107,23 @@ public final class StarListener implements Listener {
             message(player, "messages.ability.no-armour", material);
             return;
         }
+        // A lapis negation field cuts every material that does not itself negate. Lapis stars
+        // keep working, so the anti-magic set is the counter to itself.
+        if (!plugin.trimConfig().providesNegation(NamespacedKey.minecraft(material), pieces)
+                && plugin.applier().isSuppressed(player)) {
+            logCast(player, material, pieces, tier, "suppressed");
+            message(player, "messages.ability.suppressed");
+            return;
+        }
         if (cooldowns.isOnCooldown(player, material)) {
             logCast(player, material, pieces, tier, "cooldown");
             message(player, "messages.ability.on-cooldown");
             return;
         }
-
         if (!ability.get().cast(player, tier)) {
             logCast(player, material, pieces, tier, "no-target");
-            message(player, "messages.ability.no-target");
+            String failure = ability.get().failureMessagePath(player, tier);
+            message(player, failure == null ? "messages.ability.no-target" : failure);
             return;
         }
         logCast(player, material, pieces, tier, "ok");
@@ -165,6 +178,17 @@ public final class StarListener implements Listener {
 
         ItemStack addition = inventory.getInputMineral();
         event.setResult(recipes.smithingResult(base, template, addition).orElse(null));
+    }
+
+    // --------------------------------------------------------------- defence
+
+    /**
+     * Diamond - Facet Guard. Runs at LOW so the cap is in place before later handlers read the
+     * damage, and before Quartz cancels a reflected projectile's hit.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onFacetGuardDamage(EntityDamageEvent event) {
+        diamond.onDamage(event);
     }
 
     // ----------------------------------------------------------- projectiles

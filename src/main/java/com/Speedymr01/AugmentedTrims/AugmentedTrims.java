@@ -2,8 +2,13 @@ package com.Speedymr01.AugmentedTrims;
 
 import com.Speedymr01.AugmentedTrims.ability.Ability;
 import com.Speedymr01.AugmentedTrims.ability.AbilityManager;
+import com.Speedymr01.AugmentedTrims.ability.impl.AmethystResonance;
 import com.Speedymr01.AugmentedTrims.ability.impl.CopperThunderstrike;
+import com.Speedymr01.AugmentedTrims.ability.impl.DiamondFacetGuard;
+import com.Speedymr01.AugmentedTrims.ability.impl.EmeraldVerdantPact;
+import com.Speedymr01.AugmentedTrims.ability.impl.GoldGildedStep;
 import com.Speedymr01.AugmentedTrims.ability.impl.IronArrowTorrent;
+import com.Speedymr01.AugmentedTrims.ability.impl.LapisRuneAnchor;
 import com.Speedymr01.AugmentedTrims.ability.impl.NetheriteAura;
 import com.Speedymr01.AugmentedTrims.ability.impl.QuartzRefract;
 import com.Speedymr01.AugmentedTrims.ability.impl.RedstoneEmp;
@@ -63,12 +68,18 @@ public final class AugmentedTrims extends JavaPlugin {
         this.cooldowns = new StarCooldownService(this);
 
         QuartzRefract quartz = new QuartzRefract(this);
+        DiamondFacetGuard diamondGuard = new DiamondFacetGuard(this);
         this.abilityManager = new AbilityManager();
         abilityManager.register(new IronArrowTorrent(this));
         abilityManager.register(quartz);
         abilityManager.register(new CopperThunderstrike(this));
         abilityManager.register(new ResinCobweb(this));
         abilityManager.register(new NetheriteAura(this));
+        abilityManager.register(diamondGuard);
+        abilityManager.register(new GoldGildedStep(this));
+        abilityManager.register(new AmethystResonance(this));
+        abilityManager.register(new EmeraldVerdantPact(this));
+        abilityManager.register(new LapisRuneAnchor(this));
         this.redstoneEmp = new RedstoneEmp(this);
         abilityManager.register(redstoneEmp);
 
@@ -77,7 +88,7 @@ public final class AugmentedTrims extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new TrimListener(this, applier), this);
         getServer().getPluginManager().registerEvents(
-                new StarListener(this, starFactory, abilityManager, cooldowns, recipes, quartz), this);
+                new StarListener(this, starFactory, abilityManager, cooldowns, recipes, quartz, diamondGuard), this);
 
         PluginCommand command = getCommand("trims");
         if (command != null) {

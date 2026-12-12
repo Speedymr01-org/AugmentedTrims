@@ -33,6 +33,14 @@ public interface Ability {
         return null;
     }
 
+    /**
+     * Message path shown when {@link #cast} returned {@code false}, or {@code null} for
+     * {@code messages.ability.no-target}.
+     */
+    default String failureMessagePath(Player player, int tier) {
+        return null;
+    }
+
     /** Stops any running instance for this player (death, logout, disable). */
     default void cancel(Player player) {
     }

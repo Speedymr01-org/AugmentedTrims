@@ -21,6 +21,13 @@
 #   type          vanilla effect id (speed, regeneration, resistance, ...)
 #   amplifier     0 = level I, 1 = level II, ...
 #   duration-ticks  optional; omit to use the refresh interval from config.yml
+#
+# tier fields:
+#   effects       list of potion effects, as above (optional if negate-trims is set)
+#   negate-trims  radius in blocks of a negation field, or true for the default 6.
+#                 Inside another player's field every trim power whose tier does not itself
+#                 negate is suppressed, and non-lapis ability stars cannot be cast. A player
+#                 is never affected by their own field. Omitting a field means "no negation".
 # =========================================================================
 
 materials:
@@ -116,3 +123,11 @@ materials:
         effects:
           - type: absorption
             amplifier: 1
+
+  # Lapis - negation. Tier 4 (all four pieces) opens a 6 block field: inside it, other players
+  # lose every trim power and cannot cast non-lapis ability stars. Tiers 1-3 grant nothing, so a
+  # partial lapis set really is a trade - you give up every other material's powers for nothing.
+  lapis:
+    tiers:
+      "4":
+        negate-trims: 6.0

@@ -206,6 +206,9 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
         if (!any) {
             sender.sendMessage(message("messages.no-trims"));
         }
+        if (applier.isSuppressed(target)) {
+            sender.sendMessage(message("messages.suppressed"));
+        }
         return true;
     }
 
