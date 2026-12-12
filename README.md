@@ -140,7 +140,7 @@ that would silently resolve to the newest API.
 ## Building
 
 ```powershell
-./build.ps1     # sets JAVA_HOME to the bundled JDK 25 and runs mvn clean package
+./build.ps1     # picks JDK 25+ (JAVA_HOME or a system install) and runs mvn clean package
 ```
 
 Releases are cut by pushing a tag; CI builds the jar, creates the GitHub release, and
