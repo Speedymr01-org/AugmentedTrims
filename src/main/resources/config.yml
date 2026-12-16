@@ -3,13 +3,17 @@
 # The lapis negation field lives in trims.yml (separate file, hot-reloadable with /trims reload).
 # Ability tuning and desert temple loot odds live here.
 
-config-version: 3
+config-version: 4
 
 settings:
   # How often equipped armour is re-evaluated for the lapis negation field and the star
   # cooldown display. 20 ticks = 1 second. Lower = more responsive, higher = cheaper.
   # Minimum enforced: 5.
   refresh-interval-ticks: 20
+
+  # Give every player the help book once, on their first join. Players can also get it again
+  # with /trims help-book (and admins can hand it to someone with /trims help-book <player>).
+  help-book-on-first-join: true
 
 loot:
   # Desert temple loot. Odds are per temple: the four chests of one desert pyramid together
@@ -352,6 +356,8 @@ messages:
   # The server's trim registry has no entry for that material (or the pattern).
   give-no-trim-material: "&cThis server has no %material% trim material - nothing given."
   give-usage: "&cUsage: /trims give <formless|material|template|advanced-template> [player] [armour] [tier]"
+  help-book: "&aGave the help book to &f%player%&a."
+  help-book-usage: "&cUsage: /trims help-book [player]"
   cooldown-cleared: "&aCleared ability cooldowns for &f%player%&a."
   ability:
     activated: "&aAbility activated."

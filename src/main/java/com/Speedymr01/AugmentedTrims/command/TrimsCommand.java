@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import com.Speedymr01.AugmentedTrims.AugmentedTrims;
 import com.Speedymr01.AugmentedTrims.ability.Ability;
+import com.Speedymr01.AugmentedTrims.book.HelpBook;
 import com.Speedymr01.AugmentedTrims.power.TrimPowerApplier;
 import com.Speedymr01.AugmentedTrims.star.AbilityStarFactory;
 import com.Speedymr01.AugmentedTrims.star.AttunementTemplates;
@@ -37,7 +38,7 @@ import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 /**
- * {@code /trims [info [player] | reload | give <formless|material|template|advanced-template> [player] [armour] [tier] | cooldown [player]]}
+ * {@code /trims [info [player] | reload | give <formless|material|template|advanced-template> [player] [armour] [tier] | cooldown [player] | help-book [player]]}
  */
 public final class TrimsCommand implements CommandExecutor, TabCompleter {
 
@@ -80,6 +81,9 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             }
             case "info" -> {
                 return showInfo(sender, args);
+            }
+            case "help-book", "book" -> {
+                return giveHelpBook(sender, args);
             }
             case "empdebug" -> {
                 if (!admin(sender)) {
@@ -295,6 +299,31 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    // ------------------------------------------------------------- help book
+
+    private boolean giveHelpBook(CommandSender sender, String[] args) {
+        Player target;
+        if (args.length >= 2) {
+            if (!sender.hasPermission(PERMISSION_ADMIN)) {
+                sender.sendMessage(message("messages.no-permission"));
+                return true;
+            }
+            target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+                sender.sendMessage(message("messages.player-not-found", "%player%", args[1]));
+                return true;
+            }
+        } else if (sender instanceof Player player) {
+            target = player;
+        } else {
+            sender.sendMessage(message("messages.help-book-usage"));
+            return true;
+        }
+        HelpBook.give(target);
+        sender.sendMessage(message("messages.help-book", "%player%", target.getName()));
+        return true;
+    }
+
     // -------------------------------------------------------------- cooldown
 
     private boolean clearCooldown(CommandSender sender, String[] args) {
@@ -388,7 +417,7 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             return Collections.emptyList();
         }
         if (args.length == 1) {
-            return filter(List.of("info", "reload", "give", "cooldown"), args[0]);
+            return filter(List.of("info", "reload", "give", "cooldown", "help-book"), args[0]);
         }
         if (args.length == 2) {
             if (args[0].equalsIgnoreCase("give")) {
@@ -402,7 +431,8 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
                         .forEach(options::add);
                 return filter(options, args[1]);
             }
-            if (args[0].equalsIgnoreCase("info") || args[0].equalsIgnoreCase("cooldown")) {
+            if (args[0].equalsIgnoreCase("info") || args[0].equalsIgnoreCase("cooldown")
+                    || args[0].equalsIgnoreCase("help-book") || args[0].equalsIgnoreCase("book")) {
                 return filter(onlineNames(), args[1]);
             }
             return Collections.emptyList();

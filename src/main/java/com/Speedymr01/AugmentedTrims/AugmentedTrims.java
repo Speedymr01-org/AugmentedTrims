@@ -17,6 +17,7 @@ import com.Speedymr01.AugmentedTrims.command.TrimsCommand;
 import com.Speedymr01.AugmentedTrims.config.ConfigUpdater;
 import com.Speedymr01.AugmentedTrims.config.TrimPowerConfig;
 import com.Speedymr01.AugmentedTrims.craft.StarRecipes;
+import com.Speedymr01.AugmentedTrims.listener.HelpBookListener;
 import com.Speedymr01.AugmentedTrims.listener.LootListener;
 import com.Speedymr01.AugmentedTrims.listener.StarListener;
 import com.Speedymr01.AugmentedTrims.listener.TrimListener;
@@ -90,6 +91,7 @@ public final class AugmentedTrims extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new TrimListener(this, applier), this);
         getServer().getPluginManager().registerEvents(new LootListener(this), this);
+        getServer().getPluginManager().registerEvents(new HelpBookListener(this), this);
         getServer().getPluginManager().registerEvents(
                 new StarListener(this, starFactory, abilityManager, cooldowns, recipes, quartz, diamondGuard), this);
 

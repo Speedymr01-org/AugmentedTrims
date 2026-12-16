@@ -24,6 +24,14 @@ lapis negation field (see below).
 2. Start the server — `config.yml` and `trims.yml` are generated in `plugins/AugmentedTrims/`.
 3. Edit them to taste, then `/trims reload`.
 
+## Help book
+
+Every player receives a written book once, on their first join, that explains attunement, stars,
+armour tiers, casting, material items, the lapis field and all abilities in short pages. Players
+can get it again with `/trims help-book`, and admins can give it to someone with
+`/trims help-book <player>`. Set `settings.help-book-on-first-join: false` in `config.yml` to
+stop the automatic first-join book.
+
 ## Attunement
 
 ### Trimmed armour
@@ -162,6 +170,7 @@ Right-click with one in your main hand to cast — a green `Ability activated.`,
 |---|---|---|
 | `/trims info` | `augmentedtrims.use` (default: everyone) | Show your worn trims, piece counts and set attunement tier |
 | `/trims info <player>` | `augmentedtrims.admin` | Inspect another player |
+| `/trims help-book [player]` | `augmentedtrims.use` (self) / `augmentedtrims.admin` (another player) | Give the written help book. Every player also receives it once automatically on their first join |
 | `/trims reload` | `augmentedtrims.admin` | Reload `config.yml` + `trims.yml` |
 | `/trims give <formless\|material\|template\|advanced-template> [player] [armour] [tier]` | `augmentedtrims.admin` | Give a custom item: `formless` gives a Formless Star, a material (e.g. `lapis`) gives an attuned star, `template` gives an Attunement Template (2 uses) and `advanced-template` an Advanced one (4 uses). For a material star, `armour` set to `true` also gives a full iron armour set trimmed in that material, and `tier` (1–4, default 1) sets the attunement tier of the star and armour. The optional parts may be given in any order, e.g. `/trims give lapis true 4`, `/trims give diamond Steve true 2` or `/trims give template Steve` |
 | `/trims cooldown [player]` | `augmentedtrims.admin` | Clear ability cooldowns |
@@ -179,7 +188,8 @@ that fails to parse is left alone.
 
 ```yaml
 settings:
-  refresh-interval-ticks: 20   # how often armour/negation is re-evaluated (20 = 1s)
+  refresh-interval-ticks: 20       # how often armour/negation is re-evaluated (20 = 1s)
+  help-book-on-first-join: true    # hand every player the help book once, on first join
 
 loot:
   desert-temple:

@@ -8,14 +8,14 @@ website: https://modrinth.com/plugin/augmentedtrims
 
 commands:
   trims:
-    description: Inspect your trimmed armour, its attunement tiers and whether a lapis field covers you
-    usage: /trims [info [player]|reload|give <formless|material|template|advanced-template> [player] [armour] [tier]|cooldown [player]|empdebug [apply] [radius] [ticks]]
+    description: Inspect your trimmed armour and its tiers, get the help book and run admin commands
+    usage: /trims [info [player]|help-book [player]|reload|give <formless|material|template|advanced-template> [player] [armour] [tier]|cooldown [player]|empdebug [apply] [radius] [ticks]]
     aliases: [trim, augtrims]
     permission: augmentedtrims.use
 
 permissions:
   augmentedtrims.use:
-    description: Allows /trims info
+    description: Allows /trims info and /trims help-book for yourself
     default: true
   augmentedtrims.admin:
     description: Allows /trims reload, /trims give, clearing cooldowns and inspecting other players
