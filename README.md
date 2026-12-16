@@ -103,7 +103,7 @@ no matching trim armour, `You need <Material> trim armour to power this star.`
 | `/trims info` | `augmentedtrims.use` (default: everyone) | Show your worn trims and their tiers |
 | `/trims info <player>` | `augmentedtrims.admin` | Inspect another player |
 | `/trims reload` | `augmentedtrims.admin` | Reload `config.yml` + `trims.yml` |
-| `/trims give <formless\|material> [player]` | `augmentedtrims.admin` | Give a formless or attuned star |
+| `/trims give <formless\|material> [player] [armour]` | `augmentedtrims.admin` | Give a formless or attuned star. With `armour` set to `true` the target also gets a full iron armour set trimmed in that material (tier 4); omitted or `false` gives only the star. The flag can stand in for the player to target yourself, e.g. `/trims give lapis true` |
 | `/trims cooldown [player]` | `augmentedtrims.admin` | Clear ability cooldowns |
 | `/trims empdebug [apply] [radius] [ticks]` | `augmentedtrims.admin` | Debug the redstone EMP: lists every block the pulse would flip. `apply` really flips them and holds them for `ticks` (default 40) |
 

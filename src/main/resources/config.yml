@@ -338,7 +338,13 @@ messages:
   no-permission: "&cYou don't have permission to do that."
   player-not-found: "&cPlayer not found: &f%player%"
   give: "&aGave &f%amount%x %item% &ato &f%player%&a."
-  give-usage: "&cUsage: /trims give <formless|material> [player]"
+  # Second line when /trims give ... true also handed out the trimmed armour.
+  give-armour: "&aGave &f%amount%x %material%-trimmed armour &ato &f%player%&a."
+  # Flag asked for armour, but a formless star has no trim material to stamp on it.
+  give-formless: "&7Formless stars have no trim material - no armour given."
+  # The server's trim registry has no entry for that material (or the pattern).
+  give-no-trim-material: "&cThis server has no %material% trim material - nothing given."
+  give-usage: "&cUsage: /trims give <formless|material> [player] [armour]"
   cooldown-cleared: "&aCleared ability cooldowns for &f%player%&a."
   ability:
     activated: "&aAbility activated."
