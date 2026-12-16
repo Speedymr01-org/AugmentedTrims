@@ -29,7 +29,10 @@ lapis negation field (see below).
 ### Trimmed armour
 
 Applying a vanilla armour trim to a piece makes it **Part Attuned** (tier 1). Applying a trim
-again always resets the piece to tier 1.
+again always resets the piece to tier 1. Each trimmed piece shows its tier in its lore as a gold
+line (`Part Attuned (tier 1/4)` ... `Fully Attuned (tier 4/4)`); re-trimming or attuning
+replaces that line and keeps any other lore on the piece. Trimmed armour from versions before
+tiers existed counts as tier 1 and gets the line the next time it is worn.
 
 Raise a piece's tier at a smithing table with:
 

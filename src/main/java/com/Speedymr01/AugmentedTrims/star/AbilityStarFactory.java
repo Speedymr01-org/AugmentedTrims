@@ -75,6 +75,17 @@ public final class AbilityStarFactory {
         };
     }
 
+    /** Plain text of the tier lore line for a tier; also used to recognise our own line. */
+    public static String tierLineText(int tier) {
+        int clamped = Math.max(1, Math.min(MAX_TIER, tier));
+        return tierName(clamped) + " (tier " + clamped + "/" + MAX_TIER + ")";
+    }
+
+    /** Gold, non-italic lore line naming an attunement tier: {@code Part Attuned (tier 1/4)}. */
+    public static Component tierLine(int tier) {
+        return styled(Component.text(tierLineText(tier), NamedTextColor.GOLD));
+    }
+
     public ItemStack createFormless() {
         ItemStack stack = new ItemStack(Material.NETHER_STAR);
         stack.editMeta(meta -> {
@@ -102,8 +113,7 @@ public final class AbilityStarFactory {
         stack.editMeta(meta -> {
             meta.displayName(styled(Component.text("Attuned star: " + display, NamedTextColor.AQUA)));
             List<Component> lore = new ArrayList<>();
-            lore.add(styled(Component.text(tierName(clampedTier) + " (tier " + clampedTier + "/" + MAX_TIER + ")",
-                    NamedTextColor.GOLD)));
+            lore.add(tierLine(clampedTier));
             lore.add(styled(Component.text("Right-click to activate.", NamedTextColor.DARK_GRAY)));
             if (clampedTier < MAX_TIER) {
                 lore.add(styled(Component.text("Upgrade at a smithing table.", NamedTextColor.DARK_GRAY)));
