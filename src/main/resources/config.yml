@@ -351,7 +351,7 @@ messages:
   give-formless: "&7Formless stars have no trim material - no armour given."
   # The server's trim registry has no entry for that material (or the pattern).
   give-no-trim-material: "&cThis server has no %material% trim material - nothing given."
-  give-usage: "&cUsage: /trims give <formless|material> [player] [armour] [tier]"
+  give-usage: "&cUsage: /trims give <formless|material|template|advanced-template> [player] [armour] [tier]"
   cooldown-cleared: "&aCleared ability cooldowns for &f%player%&a."
   ability:
     activated: "&aAbility activated."

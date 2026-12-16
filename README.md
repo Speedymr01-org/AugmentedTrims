@@ -160,7 +160,7 @@ Right-click with one in your main hand to cast — a green `Ability activated.`,
 | `/trims info` | `augmentedtrims.use` (default: everyone) | Show your worn trims, piece counts and set attunement tier |
 | `/trims info <player>` | `augmentedtrims.admin` | Inspect another player |
 | `/trims reload` | `augmentedtrims.admin` | Reload `config.yml` + `trims.yml` |
-| `/trims give <formless\|material> [player] [armour] [tier]` | `augmentedtrims.admin` | Give a formless or attuned star. `armour` set to `true` also gives a full iron armour set trimmed in that material. `tier` (1–4, default 1) sets the attunement tier of the star and the armour. The optional parts may be given in any order, e.g. `/trims give lapis true 4` or `/trims give diamond Steve true 2` |
+| `/trims give <formless\|material\|template\|advanced-template> [player] [armour] [tier]` | `augmentedtrims.admin` | Give a custom item: `formless` gives a Formless Star, a material (e.g. `lapis`) gives an attuned star, `template` gives an Attunement Template (2 uses) and `advanced-template` an Advanced one (4 uses). For a material star, `armour` set to `true` also gives a full iron armour set trimmed in that material, and `tier` (1–4, default 1) sets the attunement tier of the star and armour. The optional parts may be given in any order, e.g. `/trims give lapis true 4`, `/trims give diamond Steve true 2` or `/trims give template Steve` |
 | `/trims cooldown [player]` | `augmentedtrims.admin` | Clear ability cooldowns |
 | `/trims empdebug [apply] [radius] [ticks]` | `augmentedtrims.admin` | Debug the redstone EMP: lists every block the pulse would flip. `apply` really flips them and holds them for `ticks` (default 40) |
 

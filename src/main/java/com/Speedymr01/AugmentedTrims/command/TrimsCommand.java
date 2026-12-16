@@ -12,6 +12,7 @@ import com.Speedymr01.AugmentedTrims.AugmentedTrims;
 import com.Speedymr01.AugmentedTrims.ability.Ability;
 import com.Speedymr01.AugmentedTrims.power.TrimPowerApplier;
 import com.Speedymr01.AugmentedTrims.star.AbilityStarFactory;
+import com.Speedymr01.AugmentedTrims.star.AttunementTemplates;
 import com.Speedymr01.AugmentedTrims.trim.TrimScanner;
 
 import org.bukkit.Bukkit;
@@ -36,7 +37,7 @@ import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 /**
- * {@code /trims [info [player] | reload | give <formless|material> [player] [armour] [tier] | cooldown [player]]}
+ * {@code /trims [info [player] | reload | give <formless|material|template|advanced-template> [player] [armour] [tier] | cooldown [player]]}
  */
 public final class TrimsCommand implements CommandExecutor, TabCompleter {
 
@@ -106,12 +107,13 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
 
         String requested = args[1].toLowerCase(Locale.ROOT);
         boolean formless = requested.equals("formless") || requested.equals("none");
-        if (!formless && plugin.abilityManager().ability(requested).isEmpty()) {
+        boolean template = isTemplateKind(requested);
+        if (!formless && !template && plugin.abilityManager().ability(requested).isEmpty()) {
             sender.sendMessage(message("messages.give-usage"));
             return true;
         }
 
-        // /trims give <formless|material> [player] [armour] [tier]
+        // /trims give <formless|material|template|advanced-template> [player] [armour] [tier]
         // The optional parts may be given in any order; a real online player named like a
         // flag or a number always wins over the flag/number. The tier applies to both the
         // star and the armour set.
@@ -150,13 +152,29 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        ItemStack star = formless
-                ? plugin.starFactory().createFormless()
-                : plugin.starFactory().createAttuned(requested, tier,
-                        plugin.recipes().defaultCooldownSeconds(requested, tier));
+        // Attunement templates have no trim material, armour set or attunement tier.
+        if (template && (withArmour || hasTier)) {
+            sender.sendMessage(message("messages.give-usage"));
+            return true;
+        }
 
-        // Resolve the armour before handing anything out, so a material this server does not
-        // know never leaves the player with a star and no armour.
+        // Build everything before handing anything out, so a material this server does not
+        // know never leaves the player with only half of what was asked for.
+        ItemStack item;
+        String itemName;
+        if (formless) {
+            item = plugin.starFactory().createFormless();
+            itemName = "Formless Star";
+        } else if (template) {
+            boolean advanced = isAdvancedTemplateKind(requested);
+            item = AttunementTemplates.create(advanced);
+            itemName = advanced ? "Advanced Attunement Template" : "Attunement Template";
+        } else {
+            item = plugin.starFactory().createAttuned(requested, tier,
+                    plugin.recipes().defaultCooldownSeconds(requested, tier));
+            itemName = "Attuned star: " + plugin.starFactory().displayName(requested);
+        }
+
         List<ItemStack> armour = List.of();
         if (withArmour && !formless) {
             Optional<List<ItemStack>> trimmed = trimmedArmour(requested, tier);
@@ -167,13 +185,9 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             armour = trimmed.get();
         }
 
-        giveItems(target, List.of(star));
-
-        String itemName = formless
-                ? "Formless Star"
-                : "Attuned star: " + plugin.starFactory().displayName(requested);
+        giveItems(target, List.of(item));
         sender.sendMessage(message("messages.give",
-                "%amount%", String.valueOf(star.getAmount()),
+                "%amount%", String.valueOf(item.getAmount()),
                 "%item%", itemName,
                 "%player%", target.getName()));
 
@@ -188,6 +202,18 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
                     "%player%", target.getName()));
         }
         return true;
+    }
+
+    /** @return whether a give kind token asks for an Attunement Template rather than a star */
+    private static boolean isTemplateKind(String lowered) {
+        return lowered.equals("template") || lowered.equals("attunement-template")
+                || isAdvancedTemplateKind(lowered);
+    }
+
+    /** @return whether an Attunement Template token asks for the advanced (4 use) template */
+    private static boolean isAdvancedTemplateKind(String lowered) {
+        return lowered.equals("advanced-template") || lowered.equals("advanced")
+                || lowered.equals("template-advanced");
     }
 
     /** Hands items to the target, dropping whatever does not fit at their feet. */
@@ -368,6 +394,8 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             if (args[0].equalsIgnoreCase("give")) {
                 List<String> options = new ArrayList<>();
                 options.add("formless");
+                options.add("template");
+                options.add("advanced-template");
                 plugin.abilityManager().all().stream()
                         .map(Ability::materialKey)
                         .sorted()
@@ -379,12 +407,19 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             }
             return Collections.emptyList();
         }
-        if (args.length >= 3 && args.length <= 5 && args[0].equalsIgnoreCase("give")) {
-            List<String> options = new ArrayList<>(onlineNames());
-            options.add("true");
-            options.add("false");
-            options.addAll(List.of("1", "2", "3", "4"));
-            return filter(options, args[args.length - 1]);
+        if (args.length >= 3 && args[0].equalsIgnoreCase("give")) {
+            String kind = args[1].toLowerCase(Locale.ROOT);
+            if (isTemplateKind(kind)) {
+                // Templates only take a target player: no armour flag, no tier.
+                return args.length == 3 ? filter(onlineNames(), args[2]) : Collections.emptyList();
+            }
+            if (args.length <= 5) {
+                List<String> options = new ArrayList<>(onlineNames());
+                options.add("true");
+                options.add("false");
+                options.addAll(List.of("1", "2", "3", "4"));
+                return filter(options, args[args.length - 1]);
+            }
         }
         return Collections.emptyList();
     }
