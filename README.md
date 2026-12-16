@@ -294,6 +294,12 @@ nothing is started and nothing is sent. You can also opt out of all bStats-enabl
 once by setting `enabled: false` in `plugins/bStats/config.yml`. Changing the option takes
 effect with `/trims reload` or a server restart.
 
+bStats submits at most once per server start and rate-limits requests per address. If the log
+shows `Could not submit bStats metrics data ... HTTP response code: 429`, the submission was
+skipped by bStats because the server (or the shared IP it runs on) started several times in a
+short period. It is harmless, nothing is lost, and the next start submits normally. Frequent
+429s can also be avoided by opting out.
+
 ## License
 
 MIT
