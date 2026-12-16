@@ -10,10 +10,8 @@ import java.util.stream.Collectors;
 
 import com.Speedymr01.AugmentedTrims.AugmentedTrims;
 import com.Speedymr01.AugmentedTrims.ability.Ability;
-import com.Speedymr01.AugmentedTrims.config.MaterialPowers;
-import com.Speedymr01.AugmentedTrims.config.TrimTier;
-import com.Speedymr01.AugmentedTrims.config.TrimPowerConfig;
 import com.Speedymr01.AugmentedTrims.power.TrimPowerApplier;
+import com.Speedymr01.AugmentedTrims.star.AbilityStarFactory;
 import com.Speedymr01.AugmentedTrims.trim.TrimScanner;
 
 import org.bukkit.Bukkit;
@@ -38,7 +36,7 @@ import io.papermc.paper.registry.RegistryKey;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 /**
- * {@code /trims [info [player] | reload | give <formless|material> [player] [armour] | cooldown [player]]}
+ * {@code /trims [info [player] | reload | give <formless|material> [player] [armour] [tier] | cooldown [player]]}
  */
 public final class TrimsCommand implements CommandExecutor, TabCompleter {
 
@@ -53,12 +51,10 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
     private static final String ARMOUR_TRIM_PATTERN = "sentry";
 
     private final AugmentedTrims plugin;
-    private final TrimPowerConfig trimConfig;
     private final TrimPowerApplier applier;
 
-    public TrimsCommand(AugmentedTrims plugin, TrimPowerConfig trimConfig, TrimPowerApplier applier) {
+    public TrimsCommand(AugmentedTrims plugin, TrimPowerApplier applier) {
         this.plugin = plugin;
-        this.trimConfig = trimConfig;
         this.applier = applier;
     }
 
@@ -108,68 +104,62 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // /trims give <formless|material> [player] [armour]
-        // The trailing armour flag may also stand in for the player, in which case the sender
-        // is the target. A real online player named like a flag always wins over the flag.
+        String requested = args[1].toLowerCase(Locale.ROOT);
+        boolean formless = requested.equals("formless") || requested.equals("none");
+        if (!formless && plugin.abilityManager().ability(requested).isEmpty()) {
+            sender.sendMessage(message("messages.give-usage"));
+            return true;
+        }
+
+        // /trims give <formless|material> [player] [armour] [tier]
+        // The optional parts may be given in any order; a real online player named like a
+        // flag or a number always wins over the flag/number. The tier applies to both the
+        // star and the armour set.
         Player target = null;
         boolean withArmour = false;
-        if (args.length == 2) {
+        boolean hasArmourFlag = false;
+        int tier = 1;
+        boolean hasTier = false;
+        for (int i = 2; i < args.length; i++) {
+            String token = args[i];
+            Player named = Bukkit.getPlayerExact(token);
+            Boolean flag = parseFlag(token);
+            Integer parsedTier = parseTier(token);
+            if (named != null && target == null) {
+                target = named;
+            } else if (flag != null && !hasArmourFlag) {
+                withArmour = flag;
+                hasArmourFlag = true;
+            } else if (parsedTier != null && !hasTier) {
+                tier = parsedTier;
+                hasTier = true;
+            } else if (named == null && flag == null && parsedTier == null) {
+                sender.sendMessage(message("messages.player-not-found", "%player%", token));
+                return true;
+            } else {
+                sender.sendMessage(message("messages.give-usage"));
+                return true;
+            }
+        }
+        if (target == null) {
             if (sender instanceof Player player) {
                 target = player;
             } else {
                 sender.sendMessage(message("messages.give-usage"));
                 return true;
             }
-        } else {
-            Player named = Bukkit.getPlayerExact(args[2]);
-            Boolean flag = parseFlag(args[2]);
-            if (named != null) {
-                target = named;
-                if (args.length >= 4) {
-                    Boolean trailing = parseFlag(args[3]);
-                    if (trailing == null) {
-                        sender.sendMessage(message("messages.give-usage"));
-                        return true;
-                    }
-                    withArmour = trailing;
-                }
-            } else if (flag != null && args.length == 3) {
-                if (sender instanceof Player player) {
-                    target = player;
-                    withArmour = flag;
-                } else {
-                    sender.sendMessage(message("messages.give-usage"));
-                    return true;
-                }
-            } else if (flag != null) {
-                sender.sendMessage(message("messages.give-usage"));
-                return true;
-            } else {
-                sender.sendMessage(message("messages.player-not-found", "%player%", args[2]));
-                return true;
-            }
         }
 
-        String requested = args[1].toLowerCase(Locale.ROOT);
-        boolean formless = requested.equals("formless") || requested.equals("none");
-        ItemStack star;
-        if (formless) {
-            star = plugin.starFactory().createFormless();
-        } else {
-            Optional<Ability> ability = plugin.abilityManager().ability(requested);
-            if (ability.isEmpty()) {
-                sender.sendMessage(message("messages.give-usage"));
-                return true;
-            }
-            star = plugin.starFactory().createAttuned(
-                    requested, plugin.recipes().defaultCooldownSeconds(requested));
-        }
+        ItemStack star = formless
+                ? plugin.starFactory().createFormless()
+                : plugin.starFactory().createAttuned(requested, tier,
+                        plugin.recipes().defaultCooldownSeconds(requested, tier));
 
         // Resolve the armour before handing anything out, so a material this server does not
         // know never leaves the player with a star and no armour.
         List<ItemStack> armour = List.of();
         if (withArmour && !formless) {
-            Optional<List<ItemStack>> trimmed = trimmedArmour(requested);
+            Optional<List<ItemStack>> trimmed = trimmedArmour(requested, tier);
             if (trimmed.isEmpty()) {
                 sender.sendMessage(message("messages.give-no-trim-material", "%material%", requested));
                 return true;
@@ -194,6 +184,7 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(message("messages.give-armour",
                     "%amount%", String.valueOf(armour.size()),
                     "%material%", plugin.starFactory().displayName(requested),
+                    "%tier%", String.valueOf(tier),
                     "%player%", target.getName()));
         }
         return true;
@@ -222,13 +213,26 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
         return null;
     }
 
+    /** @return 1-4 for a tier token, {@code null} for anything else. */
+    private static Integer parseTier(String token) {
+        if (token == null || token.length() != 1) {
+            return null;
+        }
+        char c = token.charAt(0);
+        if (c < '1' || c > '4') {
+            return null;
+        }
+        return c - '0';
+    }
+
     /**
-     * Builds the four-piece iron armour set carrying a trim of the given material.
+     * Builds the four-piece iron armour set carrying a trim of the given material at the given
+     * attunement tier.
      *
      * @return the pieces, or empty when this server's trim registries do not know the material
      *         or the pattern (a future renames a trim id, for example)
      */
-    private static Optional<List<ItemStack>> trimmedArmour(String materialKey) {
+    private static Optional<List<ItemStack>> trimmedArmour(String materialKey, int tier) {
         Registry<TrimMaterial> materials =
                 RegistryAccess.registryAccess().getRegistry(RegistryKey.TRIM_MATERIAL);
         Registry<TrimPattern> patterns =
@@ -247,7 +251,7 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
                 meta.setTrim(trim);
                 piece.setItemMeta(meta);
             }
-            pieces.add(piece);
+            pieces.add(TrimScanner.withTier(piece, tier));
         }
         return Optional.of(pieces);
     }
@@ -320,25 +324,13 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        boolean any = false;
         for (Map.Entry<NamespacedKey, Integer> entry : counts.entrySet()) {
-            Optional<MaterialPowers> powers = trimConfig.powers(entry.getKey());
-            Optional<TrimTier> tier = powers.flatMap(p -> p.tierFor(entry.getValue()));
-            if (tier.isPresent() && powers.isPresent()) {
-                any = true;
-                sender.sendMessage(message("messages.line",
-                        "%material%", powers.get().displayOrId(),
-                        "%pieces%", String.valueOf(entry.getValue()),
-                        "%tier%", String.valueOf(tier.get().pieces())));
-            } else {
-                sender.sendMessage(message("messages.line-unknown",
-                        "%material%", entry.getKey().getKey(),
-                        "%pieces%", String.valueOf(entry.getValue())));
-            }
-        }
-
-        if (!any) {
-            sender.sendMessage(message("messages.no-trims"));
+            int tier = TrimScanner.armourTier(target, entry.getKey());
+            sender.sendMessage(message("messages.line",
+                    "%material%", plugin.starFactory().displayName(entry.getKey().getKey()),
+                    "%pieces%", String.valueOf(entry.getValue()),
+                    "%tier%", String.valueOf(tier),
+                    "%tier_name%", AbilityStarFactory.tierName(tier)));
         }
         if (applier.isSuppressed(target)) {
             sender.sendMessage(message("messages.suppressed"));
@@ -387,14 +379,12 @@ public final class TrimsCommand implements CommandExecutor, TabCompleter {
             }
             return Collections.emptyList();
         }
-        if (args.length == 3 && args[0].equalsIgnoreCase("give")) {
+        if (args.length >= 3 && args.length <= 5 && args[0].equalsIgnoreCase("give")) {
             List<String> options = new ArrayList<>(onlineNames());
             options.add("true");
             options.add("false");
-            return filter(options, args[2]);
-        }
-        if (args.length == 4 && args[0].equalsIgnoreCase("give")) {
-            return filter(List.of("true", "false"), args[3]);
+            options.addAll(List.of("1", "2", "3", "4"));
+            return filter(options, args[args.length - 1]);
         }
         return Collections.emptyList();
     }

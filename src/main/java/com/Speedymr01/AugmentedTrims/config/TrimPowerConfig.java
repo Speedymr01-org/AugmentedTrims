@@ -3,10 +3,8 @@ package com.Speedymr01.AugmentedTrims.config;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Optional;
@@ -14,19 +12,18 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Loads and holds the material -&gt; tier -&gt; effects power table from {@code trims.yml}.
+ * Loads and holds the material -&gt; tier -&gt; negation field table from {@code trims.yml}.
  *
- * <p>Everything is resolved through the registry by {@link NamespacedKey}, never by
- * compile-time constants, so trim materials added in future Minecraft drops work without
- * a plugin rebuild - operators just add a {@code trims.yml} entry.
+ * <p>Potion-effect passive powers have been removed; the lapis negation field is the one
+ * remaining trim power. Everything is resolved through the registry by {@link NamespacedKey},
+ * never by compile-time constants, so trim materials added in future Minecraft drops work
+ * without a plugin rebuild - operators just add a {@code trims.yml} entry.
  */
 public final class TrimPowerConfig {
 
@@ -75,7 +72,7 @@ public final class TrimPowerConfig {
     private void parseMaterials() {
         ConfigurationSection root = yaml.getConfigurationSection("materials");
         if (root == null) {
-            plugin.getLogger().warning(FILE_NAME + " has no 'materials' section - no trim powers will apply.");
+            plugin.getLogger().warning(FILE_NAME + " has no 'materials' section - no negation fields will apply.");
             return;
         }
 
@@ -89,7 +86,8 @@ public final class TrimPowerConfig {
 
             NavigableMap<Integer, TrimTier> tiers = parseTiers(materialKey, materialSection);
             if (tiers.isEmpty()) {
-                plugin.getLogger().warning("Trim material '" + rawKey + "' has no valid tiers - skipped.");
+                // Obsolete entries from before passives were removed (effect-only tiers) are
+                // silently ignored instead of spamming the log on every start.
                 continue;
             }
 
@@ -97,11 +95,13 @@ public final class TrimPowerConfig {
             materials.put(materialKey, new MaterialPowers(materialKey, display, tiers));
         }
 
-        int effects = materials.values().stream()
+        int fields = materials.values().stream()
                 .flatMap(m -> m.tiers().values().stream())
-                .mapToInt(t -> t.effects().size())
-                .sum();
-        plugin.getLogger().info("Loaded " + materials.size() + " trim material(s), " + effects + " tiered effect(s).");
+                .filter(TrimTier::negates)
+                .toList()
+                .size();
+        plugin.getLogger().info("Loaded " + materials.size() + " negation material(s), "
+                + fields + " negation field(s).");
     }
 
     /**
@@ -146,24 +146,11 @@ public final class TrimPowerConfig {
                 continue;
             }
 
-            List<Map<?, ?>> rawEffects = tierSection.getMapList(rawTier + ".effects");
-            List<EffectDefinition> effects = new ArrayList<>();
-            for (Map<?, ?> raw : rawEffects) {
-                EffectDefinition definition = parseEffect(materialKey, pieces, raw);
-                if (definition != null) {
-                    effects.add(definition);
-                }
-            }
-
             double negateRadius = parseNegation(tierSection, rawTier);
-
-            if (effects.isEmpty() && negateRadius <= 0.0) {
-                plugin.getLogger().warning("Tier " + pieces + " of " + materialKey.getKey()
-                        + " has no valid effects and no negation - skipped.");
+            if (negateRadius <= 0.0) {
                 continue;
             }
-
-            tiers.put(pieces, new TrimTier(pieces, effects, negateRadius));
+            tiers.put(pieces, new TrimTier(pieces, negateRadius));
         }
 
         return tiers;
@@ -180,46 +167,6 @@ public final class TrimPowerConfig {
         }
         double radius = asDouble(raw, 0.0);
         return Math.min(MAX_NEGATION_RADIUS, Math.max(0.0, radius));
-    }
-
-    private EffectDefinition parseEffect(NamespacedKey materialKey, int pieces, Map<?, ?> raw) {
-        Object rawType = raw.get("type");
-        if (rawType == null) {
-            plugin.getLogger().warning("Effect without 'type' in " + materialKey.getKey() + " tier " + pieces + " - skipped.");
-            return null;
-        }
-
-        NamespacedKey effectKey = rawType.toString().contains(":")
-                ? NamespacedKey.fromString(rawType.toString().toLowerCase())
-                : NamespacedKey.minecraft(rawType.toString().toLowerCase());
-        if (effectKey == null) {
-            plugin.getLogger().warning("Invalid effect id '" + rawType + "' - skipped.");
-            return null;
-        }
-
-        PotionEffectType type = Registry.EFFECT.get(effectKey);
-        if (type == null) {
-            plugin.getLogger().warning("Unknown potion effect '" + rawType + "' - skipped.");
-            return null;
-        }
-
-        int amplifier = Math.max(0, Math.min(255, asInt(raw.get("amplifier"), 0)));
-        int duration = asInt(raw.get("duration-ticks"), -1);
-        return new EffectDefinition(type, amplifier, duration > 0 ? duration : -1);
-    }
-
-    private static int asInt(Object value, int fallback) {
-        if (value instanceof Number number) {
-            return number.intValue();
-        }
-        if (value != null) {
-            try {
-                return Integer.parseInt(value.toString().trim());
-            } catch (NumberFormatException ignored) {
-                // fall through
-            }
-        }
-        return fallback;
     }
 
     /** Numbers are used as they are; {@code true} means the default negation radius. */

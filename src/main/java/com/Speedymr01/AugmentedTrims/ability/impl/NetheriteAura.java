@@ -46,6 +46,9 @@ public final class NetheriteAura implements Ability {
     /** Explicit on/off choices; absent means "whatever default-enabled says". */
     private final Map<UUID, Boolean> state = new HashMap<>();
 
+    /** Tier the star was cast at when the aura was turned on; the armour tier caps it. */
+    private final Map<UUID, Integer> castTier = new HashMap<>();
+
     public NetheriteAura(JavaPlugin plugin) {
         this.plugin = plugin;
         int interval = Math.max(5, plugin.getConfig().getInt("abilities.netherite.interval-ticks", 20));
@@ -73,8 +76,11 @@ public final class NetheriteAura implements Ability {
         boolean enable = !isOn(player);
         state.put(player.getUniqueId(), enable);
         if (enable) {
+            castTier.put(player.getUniqueId(), Math.max(1, Math.min(TrimScanner.MAX_TIER, tier)));
             // Apply once immediately so the toggle is visible without waiting for the next pulse.
             apply(player);
+        } else {
+            castTier.remove(player.getUniqueId());
         }
         return true;
     }
@@ -107,12 +113,22 @@ public final class NetheriteAura implements Ability {
             if (!isOn(wearer)) {
                 continue;
             }
-            int pieces = TrimScanner.countEquipped(wearer).getOrDefault(NETHERITE, 0);
-            if (pieces <= 0) {
+            int tier = auraTier(wearer);
+            if (tier <= 0) {
                 continue;
             }
-            showRing(wearer, radius(Math.min(4, pieces)));
+            showRing(wearer, radius(tier));
         }
+    }
+
+    /** @return casting tier for the aura: the lower of the star cast tier and the armour tier */
+    private int auraTier(Player wearer) {
+        int armourTier = TrimScanner.armourTier(wearer, NETHERITE);
+        if (armourTier <= 0) {
+            return 0;
+        }
+        int starTier = castTier.getOrDefault(wearer.getUniqueId(), 1);
+        return Math.max(1, Math.min(armourTier, starTier));
     }
 
     /**
@@ -158,13 +174,12 @@ public final class NetheriteAura implements Ability {
 
     /** Applies one second of aura from this wearer. @return false when they no longer qualify */
     private boolean apply(Player wearer) {
-        int pieces = TrimScanner.countEquipped(wearer).getOrDefault(NETHERITE, 0);
-        if (pieces <= 0) {
+        int tier = auraTier(wearer);
+        if (tier <= 0) {
             return false;
         }
 
         var config = plugin.getConfig();
-        int tier = Math.min(4, pieces);
         double radius = radius(tier);
         double radiusSquared = radius * radius;
         int duration = Math.max(20, config.getInt("abilities.netherite.effect-duration-ticks", 100));
@@ -207,6 +222,7 @@ public final class NetheriteAura implements Ability {
     @Override
     public void cancel(Player player) {
         state.remove(player.getUniqueId());
+        castTier.remove(player.getUniqueId());
     }
 
     @Override
@@ -214,6 +230,7 @@ public final class NetheriteAura implements Ability {
         task.cancel();
         visualTask.cancel();
         state.clear();
+        castTier.clear();
     }
 
     private void message(Player player, String path, String fallback) {

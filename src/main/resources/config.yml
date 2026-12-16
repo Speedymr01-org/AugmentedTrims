@@ -1,29 +1,27 @@
 # AugmentedTrims - config.yml
 #
-# Passive trim powers live in trims.yml (separate file, hot-reloadable with /trims reload).
-# Ability tuning lives here.
+# The lapis negation field lives in trims.yml (separate file, hot-reloadable with /trims reload).
+# Ability tuning and desert temple loot odds live here.
 
-config-version: 2
+config-version: 3
 
 settings:
-  # How often equipped armour is re-evaluated. 20 ticks = 1 second.
-  # Lower = more responsive, higher = cheaper. Minimum enforced: 5.
+  # How often equipped armour is re-evaluated for the lapis negation field and the star
+  # cooldown display. 20 ticks = 1 second. Lower = more responsive, higher = cheaper.
+  # Minimum enforced: 5.
   refresh-interval-ticks: 20
 
-  # Trim-granted effects are re-applied every refresh; this buffer is added to
-  # the effective duration so effects never visibly flicker between refreshes.
-  duration-buffer-ticks: 40
-
-  # Visual flags for trim-granted potion effects.
-  ambient: true
-  particles: false
-  icon: true
-
-  # Remove the effect the moment the last matching armour piece is taken off.
-  remove-on-unequip: true
-
-  # Verbose logging of tier resolution (very chatty - debugging only).
-  debug: false
+loot:
+  # Desert temple loot. Odds are per temple: the four chests of one desert pyramid together
+  # give this chance, so each individual chest rolls a smaller chance.
+  desert-temple:
+    # 1 in N temples holds a formless star. 0 disables.
+    star-odds: 8
+    # 1 in N temples holds an Attunement Template (an attuned armour smithing template with
+    # 2 uses; an advanced one has 4). 0 disables.
+    template-odds: 6
+    # 1 in N templates found is an advanced template. 0 = never advanced.
+    advanced-template-odds: 8
 
 abilities:
   # Copper - Thunderstrike: lightning on the block you are looking at, never sets fire.
@@ -189,8 +187,8 @@ abilities:
   # is dropped when you die. A return from another world, or into a spot that no longer has two
   # free blocks, is refused and also drops the rune so a new one can be placed.
   #
-  # Lapis is also the negation material: trims.yml can give a lapis tier a negate-trims field.
-  # Inside another player's field you lose every trim power and cannot cast non-lapis stars.
+  # Lapis is also the negation material: trims.yml gives the 4-piece lapis set a negate-trims
+  # field. Inside another player's field you cannot cast non-lapis ability stars.
   lapis:
     # Rune ring on placement, portal burst on return, and the armed rune marker (see below).
     visual: true
@@ -337,24 +335,23 @@ abilities:
 
 messages:
   prefix: "&8[&6AugmentedTrims&8] &r"
-  header: "&6Trim powers for &e%player%"
-  line: "&8- &f%material% &8x&f%pieces% &7-> &ftier %tier%"
-  line-unknown: "&8- &f%material% &8x&f%pieces% &7-> &7no powers configured"
-  no-trims: "&7No powered trim materials equipped."
-  suppressed: "&5Trim powers suppressed - you are standing in a lapis negation field."
+  header: "&6Trim attunement for &e%player%"
+  line: "&8- &f%material% &8x&f%pieces% &7-> &f%tier_name% &7(tier %tier%)"
+  no-trims: "&7No trim materials equipped."
+  suppressed: "&5Ability stars suppressed - you are standing in a lapis negation field."
   negation:
-    entered: "&5A lapis negation field suppresses your trim powers."
+    entered: "&5A lapis negation field blocks your non-lapis ability stars."
   reloaded: "&aReloaded config.yml and trims.yml."
   no-permission: "&cYou don't have permission to do that."
   player-not-found: "&cPlayer not found: &f%player%"
   give: "&aGave &f%amount%x %item% &ato &f%player%&a."
   # Second line when /trims give ... true also handed out the trimmed armour.
-  give-armour: "&aGave &f%amount%x %material%-trimmed armour &ato &f%player%&a."
+  give-armour: "&aGave &f%amount%x %material%-trimmed armour (tier %tier%) &ato &f%player%&a."
   # Flag asked for armour, but a formless star has no trim material to stamp on it.
   give-formless: "&7Formless stars have no trim material - no armour given."
   # The server's trim registry has no entry for that material (or the pattern).
   give-no-trim-material: "&cThis server has no %material% trim material - nothing given."
-  give-usage: "&cUsage: /trims give <formless|material> [player] [armour]"
+  give-usage: "&cUsage: /trims give <formless|material> [player] [armour] [tier]"
   cooldown-cleared: "&aCleared ability cooldowns for &f%player%&a."
   ability:
     activated: "&aAbility activated."
@@ -366,7 +363,7 @@ messages:
     no-landing: "&cNo safe place to land there."
     nothing-to-reveal: "&cNothing in range to reveal."
     nobody-to-heal: "&cNobody in range needs healing."
-    suppressed: "&5Your trim powers are suppressed by a lapis field."
+    suppressed: "&5Your ability stars are suppressed by a lapis field."
     rune-placed: "&9Rune anchored - cast again to return."
     rune-returned: "&9Returned to your rune."
     rune-other-world: "&cYour rune is in another world."

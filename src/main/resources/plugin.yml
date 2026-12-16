@@ -2,14 +2,14 @@ name: AugmentedTrims
 version: ${project.version}
 main: com.Speedymr01.AugmentedTrims.AugmentedTrims
 api-version: '26.1.2'
-description: Armor trim powers - the more pieces share a trim material, the stronger its effect.
+description: Attune trimmed armour and Ability Stars to trim materials and cast tiered abilities.
 author: Speedymr01
 website: https://modrinth.com/plugin/augmentedtrims
 
 commands:
   trims:
-    description: Inspect your equipped trims and their active powers
-    usage: /trims [info [player]|reload|give <formless|material> [player] [armour]|cooldown [player]|empdebug [apply] [radius] [ticks]]
+    description: Inspect your trimmed armour, its attunement tiers and whether a lapis field covers you
+    usage: /trims [info [player]|reload|give <formless|material> [player] [armour] [tier]|cooldown [player]|empdebug [apply] [radius] [ticks]]
     aliases: [trim, augtrims]
     permission: augmentedtrims.use
 

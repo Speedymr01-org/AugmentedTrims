@@ -1,19 +1,16 @@
 package com.Speedymr01.AugmentedTrims.config;
 
-import java.util.List;
-
 /**
- * The powers granted when a given number of armour pieces carry one trim material.
+ * The one trim power left in {@code trims.yml}: the negation field a material opens at a
+ * given number of worn armour pieces.
  *
  * @param pieces       the tier key (1-4 pieces of the same material)
- * @param effects      effects granted at this tier
  * @param negateRadius radius of the negation field this tier opens, or 0 for none. Inside it,
- *                     other players lose every trim power whose tier does not itself negate
+ *                     other players cannot cast non-lapis ability stars
  */
-public record TrimTier(int pieces, List<EffectDefinition> effects, double negateRadius) {
+public record TrimTier(int pieces, double negateRadius) {
 
     public TrimTier {
-        effects = List.copyOf(effects);
         negateRadius = Math.max(0.0, negateRadius);
     }
 

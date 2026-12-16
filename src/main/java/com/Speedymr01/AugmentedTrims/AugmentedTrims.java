@@ -17,6 +17,7 @@ import com.Speedymr01.AugmentedTrims.command.TrimsCommand;
 import com.Speedymr01.AugmentedTrims.config.ConfigUpdater;
 import com.Speedymr01.AugmentedTrims.config.TrimPowerConfig;
 import com.Speedymr01.AugmentedTrims.craft.StarRecipes;
+import com.Speedymr01.AugmentedTrims.listener.LootListener;
 import com.Speedymr01.AugmentedTrims.listener.StarListener;
 import com.Speedymr01.AugmentedTrims.listener.TrimListener;
 import com.Speedymr01.AugmentedTrims.power.TrimPowerApplier;
@@ -35,12 +36,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 /**
- * AugmentedTrims - armour trim materials grant tiered passive powers and, via attuned
- * Ability Stars, active abilities.
+ * AugmentedTrims - trimmed armour and Ability Stars are attuned to a material and tier, and
+ * attuned stars cast that material's ability. The only remaining trim power is the lapis
+ * negation field, configured in {@code trims.yml}.
  *
- * <p>Everything is data driven: {@code trims.yml} holds passive powers, {@code config.yml}
- * holds ability tuning. Materials are resolved through the registry by key, so drops that add
- * trim materials need no plugin update.
+ * <p>Everything is data driven: {@code config.yml} holds ability tuning and loot odds, and
+ * materials are resolved through the registry by key, so drops that add trim materials need no
+ * plugin update.
  */
 public final class AugmentedTrims extends JavaPlugin {
 
@@ -87,12 +89,13 @@ public final class AugmentedTrims extends JavaPlugin {
         recipes.register();
 
         getServer().getPluginManager().registerEvents(new TrimListener(this, applier), this);
+        getServer().getPluginManager().registerEvents(new LootListener(this), this);
         getServer().getPluginManager().registerEvents(
                 new StarListener(this, starFactory, abilityManager, cooldowns, recipes, quartz, diamondGuard), this);
 
         PluginCommand command = getCommand("trims");
         if (command != null) {
-            TrimsCommand executor = new TrimsCommand(this, trimConfig, applier);
+            TrimsCommand executor = new TrimsCommand(this, applier);
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         } else {
@@ -138,7 +141,7 @@ public final class AugmentedTrims extends JavaPlugin {
         }
     }
 
-    /** One second of upkeep: passive trim powers plus the star cooldown overlays. */
+    /** One second of upkeep: the lapis negation notice plus the star cooldown overlays. */
     private void tick() {
         applier.refreshAll();
         for (Player player : Bukkit.getOnlinePlayers()) {

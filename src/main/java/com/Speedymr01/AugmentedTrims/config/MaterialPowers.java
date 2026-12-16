@@ -7,11 +7,11 @@ import java.util.TreeMap;
 import org.bukkit.NamespacedKey;
 
 /**
- * All configured tiers for one trim material.
+ * The configured tiers for one trim material in {@code trims.yml} (the lapis negation field).
  *
  * <p>Lookup uses {@link NavigableMap#floorEntry(Object)}: the exact piece count wins when
  * configured, otherwise the highest tier at or below the piece count is used. That lets
- * operators author only tiers 1 and 4 and still get sane behaviour for 2-3 pieces.
+ * operators author only tier 4 and still get sane behaviour for fewer pieces (no field).
  */
 public record MaterialPowers(NamespacedKey material, String display, NavigableMap<Integer, TrimTier> tiers) {
 
