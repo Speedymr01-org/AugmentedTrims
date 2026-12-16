@@ -3,7 +3,7 @@
 # The lapis negation field lives in trims.yml (separate file, hot-reloadable with /trims reload).
 # Ability tuning and desert temple loot odds live here.
 
-config-version: 4
+config-version: 5
 
 settings:
   # How often equipped armour is re-evaluated for the lapis negation field and the star
@@ -111,6 +111,9 @@ abilities:
     visual: true
     # How far below the aim point to look for a floor to stand on, in blocks.
     landing-search: 4
+    # After a successful step, Speed V (amplifier 4) for this many seconds. Capped at 30;
+    # 0 disables the speed boost.
+    speed-seconds: 10
     tiers:
       "1":
         distance: 6.0

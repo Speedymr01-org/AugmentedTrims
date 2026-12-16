@@ -108,7 +108,7 @@ gives the listed per-temple chance. Tune (or disable with `0`) under `loot.deser
 |---|---|---|
 | Arrow Torrent | Iron | A stream of arrows along your crosshair, blocked by terrain (2–4 arrows/s for 3–5 s) |
 | Facet Guard | Diamond | For 5–6 s every hit you take is capped at 8 / 6 / 4 / 3 damage and knockback is dropped. Void and `/kill` are never capped |
-| Gilded Step | Gold | Dash 6 / 9 / 12 / 15 blocks along your crosshair. Stops at walls and refuses a landing with no floor (14–20 s) |
+| Gilded Step | Gold | Dash 6 / 9 / 12 / 15 blocks along your crosshair and gain **Speed V** for 10 s (max 30 s). Stops at walls and refuses a landing with no floor (14–20 s) |
 | Resonance | Amethyst | Sonar ping: players within 10 / 15 / 20 / 25 blocks glow through walls for 5–8 s (28–40 s) |
 | Verdant Pact | Emerald | Heals you and players within 8 / 12 / 16 / 20 blocks for 2–5 ♥ plus Regeneration I; refused when nobody is hurt (45–60 s) |
 | Rune Anchor | Lapis | Stamp a rune, then cast again (6–12 s later, within 45–240 s) to snap back to it. Dropped on death |
@@ -134,7 +134,9 @@ Right-click with one in your main hand to cast — a green `Ability activated.`,
   each still kill you. Tune the cap with `abilities.diamond.tiers.<tier>.max-damage`.
 - Gold's Gilded Step is a block raycast, not a raw teleport: it stops just short of the first
   wall, needs a floor within `abilities.gold.landing-search` blocks of the aim point, and shortens
-  itself in three steps before refusing. Landing clears fall distance.
+  itself in three steps before refusing. A successful step clears fall distance and grants Speed V
+  (amplifier 4) for `abilities.gold.speed-seconds` seconds — default 10, capped at 30, `0` disables
+  the boost. A refused step grants no speed and spends no cooldown.
 - Amethyst's Resonance is applied to players only by default (`abilities.amethyst.only-players`);
   set it to `false` to outline every mob too. Glowing shows position through walls but reveals
   nothing else, and the ping is refused - and free - when nobody is in range.

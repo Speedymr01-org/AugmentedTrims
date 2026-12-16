@@ -10,6 +10,8 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
@@ -22,10 +24,17 @@ import org.bukkit.util.Vector;
  * (75 %, 50 %, 25 % of the distance); if none of those has a floor either, nothing happens and the
  * cooldown is not spent.
  *
- * <p>Fall distance is cleared on arrival, so a step off a ledge does not hurt. There is no
+ * <p>Fall distance is cleared on arrival, so a step off a ledge does not hurt, and the caster
+ * gets Speed V for {@code abilities.gold.speed-seconds} seconds (capped at 30). There is no
  * scheduler and no state: the ability is a single teleport.
  */
 public final class GoldGildedStep implements Ability {
+
+    /** Speed V = amplifier 4 (level = amplifier + 1). */
+    private static final int SPEED_AMPLIFIER = 4;
+    /** Hard cap on the Speed duration, whatever the config says. */
+    private static final int MAX_SPEED_SECONDS = 30;
+    private static final int DEFAULT_SPEED_SECONDS = 10;
 
     private final JavaPlugin plugin;
 
@@ -79,10 +88,25 @@ public final class GoldGildedStep implements Ability {
 
         player.teleport(landing);
         player.setFallDistance(0.0f);
+        applySpeed(player);
         if (visual()) {
             feedback(origin, landing);
         }
         return true;
+    }
+
+    /**
+     * Grants Speed V for the configured seconds after a successful step. The duration is capped
+     * at {@value #MAX_SPEED_SECONDS} seconds; a configured 0 or less disables the speed boost.
+     */
+    private void applySpeed(Player player) {
+        int seconds = plugin.getConfig().getInt("abilities.gold.speed-seconds", DEFAULT_SPEED_SECONDS);
+        seconds = Math.max(0, Math.min(MAX_SPEED_SECONDS, seconds));
+        if (seconds <= 0) {
+            return;
+        }
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, seconds * 20, SPEED_AMPLIFIER,
+                false, false, true));
     }
 
     /**

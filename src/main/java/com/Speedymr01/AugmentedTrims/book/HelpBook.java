@@ -125,9 +125,10 @@ public final class HelpBook {
                     "&0Hits on you are",
                     "&0capped for 5-6s.",
                     "&1Gold &0Gilded Step",
-                    "&0Dash along your aim.",
-                    "&0Stops at walls and",
-                    "&0needs a floor."),
+                    "&0Dash along your aim,",
+                    "&0stops at walls and",
+                    "&0needs a floor.",
+                    "&0Then Speed V!"),
             page(
                     "&4&lAbilities 2/4",
                     "&1Amethyst &0Resonance",
