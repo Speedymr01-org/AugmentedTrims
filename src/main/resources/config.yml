@@ -192,8 +192,18 @@ abilities:
   # Lapis is also the negation material: trims.yml can give a lapis tier a negate-trims field.
   # Inside another player's field you lose every trim power and cannot cast non-lapis stars.
   lapis:
-    # Rune ring on placement, portal burst on return.
+    # Rune ring on placement, portal burst on return, and the armed rune marker (see below).
     visual: true
+    # While a rune is armed it stays marked for its whole lifetime, so the caster and everyone
+    # else nearby can see a rune is there: a pulsing lapis-blue ring on the ground with a slow
+    # swirl rising out of it. The marker vanishes with the rune (return, expiry, death, logout).
+    marker:
+      # Ticks between marker pulses (10 = twice a second).
+      interval-ticks: 10
+      # Radius of the ring on the ground, in blocks.
+      ring-radius: 1.1
+      # Height of the swirl above the ring, in blocks. 0 draws the ring only.
+      swirl-height: 2.0
     tiers:
       "1":
         lifetime-seconds: 45

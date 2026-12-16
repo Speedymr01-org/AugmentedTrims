@@ -87,6 +87,11 @@ no matching trim armour, `You need <Material> trim armour to power this star.`
 - Lapis' Rune Anchor is a two-stage cast: the first press stamps the rune and spends the
   cooldown, the second (after 6–12 s, within 45–240 s) returns you. The rune is dropped when you
   die, when you return from another world, or when its spot no longer has two free blocks.
+- An armed rune is **marked for its whole lifetime**: a pulsing lapis-blue ring on the ground
+  with a slow swirl rising above it and an enchant glyph at the heart, so anyone nearby can see
+  a rune is there and where it is. The marker disappears the moment the rune does (return,
+  expiry, death, logout, refused spot). Tune it with `abilities.lapis.marker.interval-ticks`,
+  `ring-radius` and `swirl-height` (0 = ring only) — changes apply on `/trims reload`.
 - Netherite's Dread Aura is a toggle: right-click to turn it on, right-click again to turn it
   off, one second cooldown either way. The five second blindness/nausea is re-applied while
   someone is in range and simply runs out when they leave it.
