@@ -38,6 +38,15 @@ public final class TrimPowerApplier {
     private record Aura(World world, Location location, double radius) {
     }
 
+    /**
+     * Vanilla flashes the night vision brightness whenever less than 10 seconds of it are left,
+     * so the refresh-sized duration (interval + buffer, ~3 s) made the screen flicker. Every trim
+     * grants at least this long (30 s) instead: it is re-applied on each refresh, so it lasts
+     * forever while the armour is worn, and {@code remove-on-unequip} still removes it the
+     * moment the last amethyst piece comes off.
+     */
+    private static final int NIGHT_VISION_MIN_TICKS = 600;
+
     private final AugmentedTrims plugin;
     private final TrimPowerConfig trimConfig;
 
@@ -130,6 +139,10 @@ public final class TrimPowerApplier {
             for (EffectDefinition definition : tier.effects()) {
                 now.add(definition.effectType());
                 int effectDuration = definition.hasExplicitDuration() ? definition.durationTicks() : duration;
+                if (definition.effectType().equals(PotionEffectType.NIGHT_VISION)) {
+                    // Below 10 s vanilla flickers the screen; never hand out a flashing night vision.
+                    effectDuration = Math.max(effectDuration, NIGHT_VISION_MIN_TICKS);
+                }
                 player.addPotionEffect(new PotionEffect(
                         definition.effectType(), effectDuration, definition.amplifier(), ambient, particles, icon));
             }

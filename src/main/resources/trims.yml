@@ -21,6 +21,8 @@
 #   type          vanilla effect id (speed, regeneration, resistance, ...)
 #   amplifier     0 = level I, 1 = level II, ...
 #   duration-ticks  optional; omit to use the refresh interval from config.yml
+#                 (night_vision always gets at least 600 ticks / 30 s, because vanilla
+#                  flashes the screen when less than 10 s are left)
 #
 # tier fields:
 #   effects       list of potion effects, as above (optional if negate-trims is set)
@@ -116,6 +118,9 @@ materials:
         effects:
           - type: night_vision
             amplifier: 0
+            # 30 s, re-applied every refresh: endless while worn, never flashes (vanilla flickers
+            # night vision under 10 s). The plugin enforces at least 30 s for night vision anyway.
+            duration-ticks: 600
 
   quartz:
     tiers:

@@ -154,6 +154,9 @@ materials:
 - Missing tiers fall back to the **highest configured tier at or below** the piece count,
   so authoring only `1` and `4` is enough.
 - `amplifier: 0` is level I. `duration-ticks` is optional (defaults to the refresh interval).
+  Night vision is always given at least 600 ticks (30 s) and re-applied every refresh, so it
+  never flashes (vanilla flickers night vision under 10 s left) and is endless while the armour
+  is worn; taking the armour off removes it when `settings.remove-on-unequip` is on.
 - Unknown materials/effects are logged and skipped, never fatal.
 
 ### Why new trim materials need no update
