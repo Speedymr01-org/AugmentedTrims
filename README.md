@@ -261,6 +261,7 @@ Aliases: `/trim`, `/augtrims`
 settings:
   refresh-interval-ticks: 20       # how often armour/negation is re-evaluated (20 = 1s)
   help-book-on-first-join: true    # hand every player the help book once, on first join
+  metrics: true                    # anonymous bStats usage statistics; false opts out
 
 loot:
   desert-temple:
@@ -281,6 +282,17 @@ and skipped, never fatal.
 Trim materials are resolved through Paper's registry, so a new trim material added by a
 Minecraft drop works with attuned stars and armour of that material without a plugin update
 (only an ability for it needs code).
+
+## Metrics
+
+AugmentedTrims sends anonymous usage statistics through
+[bStats](https://bstats.org/plugin/bukkit/AugmentedTrims/36085) (plugin id 36085): server
+version, player count, and plugin version. No player names, chat or world data are collected.
+
+Metrics are **opt-out**. Set `settings.metrics: false` in `config.yml` to stop them completely —
+nothing is started and nothing is sent. You can also opt out of all bStats-enabled plugins at
+once by setting `enabled: false` in `plugins/bStats/config.yml`. Changing the option takes
+effect with `/trims reload` or a server restart.
 
 ## License
 

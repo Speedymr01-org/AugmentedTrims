@@ -3,7 +3,7 @@
 # The lapis negation field lives in trims.yml (separate file, hot-reloadable with /trims reload).
 # Ability tuning and desert temple loot odds live here.
 
-config-version: 5
+config-version: 6
 
 settings:
   # How often equipped armour is re-evaluated for the lapis negation field and the star
@@ -14,6 +14,12 @@ settings:
   # Give every player the help book once, on their first join. Players can also get it again
   # with /trims help-book (and admins can hand it to someone with /trims help-book <player>).
   help-book-on-first-join: true
+
+  # Anonymous usage statistics via bStats (https://bstats.org/plugin/bukkit/AugmentedTrims/36085).
+  # No player names, chat or world data are sent. Set to false to opt out completely: no
+  # metrics are started and nothing is reported. You can also opt out for every plugin at once
+  # with plugins/bStats/config.yml.
+  metrics: true
 
 loot:
   # Desert temple loot. Odds are per temple: the four chests of one desert pyramid together

@@ -29,6 +29,7 @@ import com.Speedymr01.AugmentedTrims.trim.TrimScanner;
 
 import java.util.Map;
 
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.PluginCommand;
@@ -47,6 +48,9 @@ import org.bukkit.scheduler.BukkitTask;
  */
 public final class AugmentedTrims extends JavaPlugin {
 
+    /** bStats plugin id for AugmentedTrims (https://bstats.org/what-is-my-plugin-id). */
+    private static final int BSTATS_PLUGIN_ID = 36085;
+
     private TrimPowerConfig trimConfig;
     private TrimPowerApplier applier;
     private AbilityStarFactory starFactory;
@@ -55,6 +59,7 @@ public final class AugmentedTrims extends JavaPlugin {
     private StarRecipes recipes;
     private RedstoneEmp redstoneEmp;
     private BukkitTask refreshTask;
+    private Metrics metrics;
 
     @Override
     public void onEnable() {
@@ -63,6 +68,7 @@ public final class AugmentedTrims extends JavaPlugin {
         // keys that no longer exist. Runs before anything reads the config.
         ConfigUpdater.sync(this, "config.yml", "config.yml");
         reloadConfig();
+        syncMetrics();
         StarKeys.init(this);
 
         this.trimConfig = TrimPowerConfig.load(this);
@@ -124,10 +130,25 @@ public final class AugmentedTrims extends JavaPlugin {
     /** Reloads config.yml and trims.yml, then restarts the refresh task with the new interval. */
     public void reloadTrimPlugin() {
         reloadConfig();
+        syncMetrics();
         trimConfig.reload();
         applier.reloadSettings();
         startRefreshTask();
         getLogger().info("Reloaded config.yml and " + TrimPowerConfig.FILE_NAME);
+    }
+
+    /**
+     * Starts or stops the optional bStats metrics according to {@code settings.metrics} (default
+     * true). Setting it to false opts the server out; nothing is sent while it is false.
+     */
+    private void syncMetrics() {
+        boolean enabled = getConfig().getBoolean("settings.metrics", true);
+        if (enabled && metrics == null) {
+            this.metrics = new Metrics(this, BSTATS_PLUGIN_ID);
+        } else if (!enabled && metrics != null) {
+            metrics.shutdown();
+            this.metrics = null;
+        }
     }
 
     private void startRefreshTask() {
