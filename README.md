@@ -305,4 +305,4 @@ failures being logged without opting out, set `logFailedRequests: false` in
 
 ## License
 
-MIT
+CC-BY-SA-4.0
